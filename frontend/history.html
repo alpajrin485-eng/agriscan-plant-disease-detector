@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriScan — Riwayat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="mark">🌱</span> AgriScan</div>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="scan-rice.html">Scan Padi</a>
+    <a href="scan-corn.html">Scan Jagung</a>
+    <a href="history.html" class="current">Riwayat</a>
+  </nav>
+  <div class="bell-wrap"><div class="bell">🔔<span class="dot" id="bellDot" style="display:none;"></span></div></div>
+</div>
+
+<div class="page">
+  <a href="dashboard.html" class="back-link">← Kembali ke Dashboard</a>
+  <div class="eyebrow">Log Pemeriksaan</div>
+  <div class="section-head">
+    <h2>Riwayat Aktivitas</h2>
+    <button class="clear-btn" onclick="clearAllHistory()">Hapus Semua</button>
+  </div>
+  <h1 class="page-title">Riwayat Aktivitas</h1>
+  <p class="page-sub">Seluruh hasil pemeriksaan daun yang tersimpan di perangkat ini</p>
+
+  <div class="activity-list" id="activityList"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  renderActivityList(document.getElementById("activityList"),true, 50);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriScan — Scan Padi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="mark">🌱</span> AgriScan</div>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="scan-rice.html" class="current">Scan Padi</a>
+    <a href="scan-corn.html">Scan Jagung</a>
+    <a href="history.html">Riwayat</a>
+  </nav>
+  <div class="bell-wrap"><div class="bell">🔔<span class="dot" id="bellDot" style="display:none;"></span></div></div>
+</div>
+
+<div class="page page-narrow">
+  <a href="dashboard.html" class="back-link">← Kembali ke Dashboard</a>
+
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="eyebrow">Spesimen Daun · 01 · Oryza Sativa</div>
+      <h1 class="page-title">Scan Daun Padi</h1>
+      <p class="page-sub">Unggah foto daun untuk mendeteksi Bacterialblight, Blast, Brownspot, atau Tungro</p>
+
+      <div class="mount" id="uploadArea" onclick="document.getElementById('fileInput').click()" tabindex="0" role="button" aria-label="Pilih foto daun padi">
+        <div class="corner-br"></div><div class="corner-bl"></div>
+        <div class="mount-icon">🍃</div>
+        <p id="mountText">Klik untuk memasang foto spesimen</p>
+        <img id="preview" alt="Preview daun padi">
+      </div>
+      <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+
+      <button class="btn-submit" id="btnSubmit" onclick="submitPrediction()" disabled>Jalankan Diagnostik</button>
+      <div class="loading" id="loading">memproses citra daun ···</div>
+
+      <div class="perforation" id="perforation" style="display:none;">
+        <div class="dashes"></div><span>Hasil Analisis</span><div class="dashes"></div>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const PLANT_TYPE = "rice";
+  let selectedFile = null;
+
+  function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+    const preview = document.getElementById("preview");
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+    document.getElementById("mountText").style.display = "none";
+    document.getElementById("btnSubmit").disabled = false;
+    document.getElementById("result").style.display = "none";
+    document.getElementById("perforation").style.display = "none";
+  }
+
+  async function submitPrediction() {
+    if (!selectedFile) return;
+    const btnSubmit = document.getElementById("btnSubmit");
+    const loading = document.getElementById("loading");
+    const resultDiv = document.getElementById("result");
+    const perforation = document.getElementById("perforation");
+
+    btnSubmit.disabled = true;
+    loading.style.display = "block";
+    resultDiv.style.display = "none";
+    perforation.style.display = "none";
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/predict/${PLANT_TYPE}`, { method: "POST", body: formData });
+      if (!response.ok) throw new Error(`Server merespons dengan status ${response.status}`);
+      const data = await response.json();
+      displayResult(data);
+      perforation.style.display = "flex";
+    } catch (error) {
+      resultDiv.innerHTML = `
+        <div class="error-box">
+          <span class="box-title">⚠ Tidak Dapat Terhubung</span>
+          Pastikan backend API sedang berjalan di ${API_BASE_URL}.
+          <div style="margin-top:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:0.7;">${error.message}</div>
+        </div>`;
+      resultDiv.style.display = "block";
+      perforation.style.display = "flex";
+    } finally {
+      loading.style.display = "none";
+      btnSubmit.disabled = false;
+    }
+  }
+
+  function displayResult(data) {
+    const resultDiv = document.getElementById("result");
+    if (data.status === "uncertain") {
+      resultDiv.innerHTML = `<div class="uncertain-box"><span class="box-title">? Hasil Tidak Pasti</span>${data.message}</div>`;
+    } else if (data.status === "success") {
+      const isHealthy = data.disease.toLowerCase() === "healthy";
+      addHistoryEntry({ plant: PLANT_TYPE, disease: data.disease, confidence: data.confidence });
+      resultDiv.innerHTML = `
+        <div class="disease-block">
+          <div class="stamp ${isHealthy ? 'ok' : ''}">${isHealthy ? "Sehat" : "Terdeteksi"}</div>
+          <div class="result-row"><span class="k">Jenis Tanaman</span><span class="v">Padi</span></div>
+          <div class="disease-name">${data.disease.replace(/_/g, " ")}</div>
+          <div class="gauge">
+            <div class="gauge-track"><div class="gauge-fill" style="width:${data.confidence}%"></div></div>
+            <div class="gauge-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+          <div class="result-row"><span class="k">Tingkat Keyakinan</span><span class="v">${data.confidence}%</span></div>
+          <div class="recommendation"><span class="rec-label">Rekomendasi Penanganan</span>${data.recommendation}</div>
+        </div>`;
+    } else {
+      resultDiv.innerHTML = `<div class="error-box"><span class="box-title">⚠ Terjadi Kesalahan</span>${data.detail || "Tidak diketahui"}</div>`;
+    }
+    resultDiv.style.display = "block";
+  }
+</script>
+
+</body>
+</html>

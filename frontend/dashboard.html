@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriScan — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="mark">🌱</span> AgriScan</div>
+  <nav>
+    <a href="dashboard.html" class="current">Dashboard</a>
+    <a href="scan-rice.html">Scan Padi</a>
+    <a href="scan-corn.html">Scan Jagung</a>
+    <a href="history.html">Riwayat</a>
+  </nav>
+  <div class="bell-wrap">
+    <div class="bell">🔔<span class="dot" id="bellDot" style="display:none;"></span></div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="eyebrow">Ringkasan Hari Ini</div>
+  <h1 class="page-title">Selamat datang kembali</h1>
+  <p class="page-sub">Pantau kondisi lahan dan periksa kesehatan tanaman Anda</p>
+
+  <div class="banner" id="reminderBanner" style="display:none;"></div>
+
+  <div class="grid-quick">
+    <a href="scan-rice.html" class="quick-btn">
+      <div class="qb-icon">🌾</div>
+      <div class="qb-label">Scan Padi</div>
+      <div class="qb-sub">PERIKSA DAUN ORYZA SATIVA</div>
+    </a>
+    <a href="scan-corn.html" class="quick-btn">
+      <div class="qb-icon">🌽</div>
+      <div class="qb-label">Scan Jagung</div>
+      <div class="qb-sub">PERIKSA DAUN ZEA MAYS</div>
+    </a>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" id="landHealthWidget"></div>
+    <div class="card" id="weatherWidget"></div>
+  </div>
+
+  <div class="section-head">
+    <h2>Jadwal Pemupukan</h2>
+    <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8a967f;">3 tugas</span>
+  </div>
+  <div class="schedule-list" id="scheduleList"></div>
+
+  <div class="section-head">
+    <h2>Riwayat Aktivitas</h2>
+    <a href="history.html" class="view-all">Lihat Semua →</a>
+  </div>
+  <div class="activity-list" id="activityList"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  renderReminderBanner(document.getElementById("reminderBanner"));
+  renderLandHealthWidget(document.getElementById("landHealthWidget"));
+  renderWeatherWidget(document.getElementById("weatherWidget"));
+  renderSchedule(document.getElementById("scheduleList"));
+  renderActivityList(document.getElementById("activityList"), 4);
+</script>
+
+</body>
+</html>
